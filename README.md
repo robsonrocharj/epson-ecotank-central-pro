@@ -90,6 +90,20 @@ Este sistema unifica ideias, protocolos e boas práticas inspiradas nos seguinte
 
 ---
 
+## 🔄 Como Publicar Novas Atualizações no GitHub
+
+Este diretório local já está conectado ao repositório oficial no GitHub (`origin` → `main`). Sempre que você fizer qualquer melhoria ou atualização local:
+
+- **Forma rápida (Windows):** dê duplo clique em `publicar_atualizacao.bat` (ele lista as alterações, pede a mensagem do commit e envia automaticamente para o GitHub, mantendo `.db` e `vendor/` ignorados pelo `.gitignore`).
+- **Via terminal:**
+  ```bash
+  git add .
+  git commit -m "feat: descrição da atualização"
+  git push origin main
+  ```
+
+---
+
 ## ⚠️ Aviso de Uso e Privacidade
 
 - Este projeto não inclui nenhum dado pessoal, IP fixo, senha ou número de série.
