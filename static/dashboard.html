@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Central Unificada Epson — Diagnóstico, Controle &amp; Manutenção</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --sidebar: #0d1322;
+      --surface: #11192c;
+      --surface-2: #19243d;
+      --border: #273554;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-glow: rgba(59, 130, 246, 0.25);
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #111c36, var(--bg) 55%);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* Sidebar */
+    aside {
+      width: 268px;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      flex-shrink: 0;
+    }
+    .logo {
+      padding: 4px 8px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .logo h1 { font-size: 1.08rem; font-weight: 800; letter-spacing: -0.01em; color: #fff; }
+    .logo p { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+    nav { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .nav-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 11px 12px;
+      text-align: left;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.16s ease;
+    }
+    .nav-btn:hover { background: var(--surface); color: #fff; }
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(59,130,246,0.22), rgba(59,130,246,0.08));
+      border-color: rgba(59,130,246,0.45);
+      color: #fff;
+      box-shadow: 0 4px 16px var(--primary-glow);
+    }
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    /* Conteúdo Principal */
+    .wrapper { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    header {
+      background: rgba(13, 19, 34, 0.88);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 15;
+    }
+    .status-line { font-size: 0.85rem; color: var(--muted); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    input[type="text"], input[type="number"], select {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+    }
+    button, .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.1s, opacity 0.15s, background 0.15s;
+    }
+    button:hover, .btn:hover { background: #2563eb; }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-sec { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+    .btn-sec:hover { background: #243356; }
+    .btn-ok { background: var(--ok); color: #052e16; }
+    .btn-ok:hover { background: #059669; color: #fff; }
+    .btn-warn { background: var(--warn); color: #1c1917; }
+    .btn-warn:hover { background: #d97706; color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #dc2626; }
+
+    main { padding: 24px 28px 52px; max-width: 1380px; width: 100%; }
+    .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    .explain-box {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(16, 185, 129, 0.06));
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      font-size: 0.87rem;
+      color: #cbd5e1;
+    }
+    .explain-box strong { color: #93c5fd; }
+
+    .grid-kpi {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+    .card h2 {
+      font-size: 1rem;
+      margin-bottom: 12px;
+      color: #f8fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .kpi-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-value { font-size: 1.35rem; font-weight: 800; margin-top: 4px; }
+    .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .badge-ok { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.45); }
+    .badge-warn { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .badge-critico { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.45); }
+
+    .finding {
+      border-left: 4px solid var(--border);
+      background: var(--surface-2);
+      padding: 13px 15px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    .finding.critico { border-left-color: var(--danger); }
+    .finding.aviso { border-left-color: var(--warn); }
+    .finding.ok { border-left-color: var(--ok); }
+    .finding h3 { font-size: 0.94rem; margin-bottom: 4px; }
+    .finding p { font-size: 0.85rem; color: #cbd5e1; margin-top: 3px; }
+
+    .ink-row { margin-bottom: 13px; }
+    .ink-header { display: flex; justify-content: space-between; font-size: 0.87rem; margin-bottom: 5px; }
+    .ink-bar-bg { background: var(--surface-2); height: 15px; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .ink-bar-fill { height: 100%; border-radius: 999px; transition: width 0.45s ease; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.77rem; text-transform: uppercase; letter-spacing: 0.04em; }
+
+    pre.console {
+      background: #030712;
+      border: 1px solid var(--border);
+      color: #a7f3d0;
+      padding: 14px;
+      border-radius: 10px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.81rem;
+      overflow-x: auto;
+      max-height: 400px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .form-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+    label.check { display: inline-flex; align-items: center; gap: 7px; font-size: 0.88rem; cursor: pointer; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    .chart-box {
+      width: 100%;
+      background: #0a1020;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--surface-2);
+      border: 1px solid var(--primary);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.55);
+      display: none;
+      z-index: 60;
+      max-width: 440px;
+      font-size: 0.88rem;
+    }
+    @media (max-width: 920px) {
+      body { flex-direction: column; }
+      aside { width: 100%; height: auto; position: static; }
+      nav { flex-direction: row; flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="logo">
+      <h1>🖨️ Central Epson Pro</h1>
+      <p>Sistema Unificado de 8 Projetos Open-Source</p>
+    </div>
+    <nav>
+      <button class="nav-btn active" onclick="trocarAba('geral', this)">📊 Painel Geral &amp; Diagnóstico</button>
+      <button class="nav-btn" onclick="trocarAba('historico', this)">📈 Histórico &amp; Monitoramento</button>
+      <button class="nav-btn" onclick="trocarAba('escrita', this)">✏️ Configurações &amp; Escrita</button>
+      <button class="nav-btn" onclick="trocarAba('admin', this)">⚙️ Painel Admin Epson (EWS)</button>
+      <button class="nav-btn" onclick="trocarAba('epson', this)">🔧 Manutenção &amp; Laboratório Epson</button>
+      <button class="nav-btn" onclick="trocarAba('rede', this)">🌐 Auditoria de Rede &amp; Brutos</button>
+      <button class="nav-btn" onclick="trocarAba('guia', this)">📚 Projetos Clonados &amp; Guia</button>
+    </nav>
+    <div class="sidebar-footer">
+      <div><strong>Monitor em 2º plano:</strong> <span id="side-monitor">Desligado</span></div>
+      <div style="margin-top:4px;">Banco SQLite local ativo</div>
+    </div>
+  </aside>
+
+  <div class="wrapper">
+    <header>
+      <div class="status-line" id="subtitulo-status">Inicializando diagnóstico completo...</div>
+      <div class="controls">
+        <input type="text" id="ip-input" value="" placeholder="IP (ex: 192.168.1.50)" style="width: 155px;" />
+        <button class="btn-sec" onclick="buscarNaRede()">🔍 Buscar na Rede</button>
+        <button id="btn-diag" onclick="executarDiagnostico()">⚡ Atualizar Tudo</button>
+        <a id="link-ews" class="btn btn-sec" href="#" target="_blank" rel="noopener">🌐 Painel Epson</a>
+        <button class="btn-sec" onclick="exportarMarkdown()">📄 .md</button>
+        <button class="btn-sec" onclick="exportarCsv()">📊 .csv</button>
+      </div>
+    </header>
+
+    <main>
+      <div id="descoberta-box" class="card" style="display:none;">
+        <h2>Impressoras Encontradas na Rede Local</h2>
+        <div id="descoberta-lista"></div>
+      </div>
+
+      <!-- ABA 1: PAINEL GERAL -->
+      <section id="tab-geral" class="tab-panel active">
+        <div class="explain-box">
+          <strong>Como ler este painel:</strong> Ele consulta a impressora diretamente pela rede em 4 camadas independentes — <strong>SNMP</strong> (memória da bandeja e contadores), <strong>IPP/IPPS</strong> (níveis de tinta e status), <strong>Web EWS</strong> (Wi-Fi e firmware) e <strong>@BDC ST2</strong> (protocolo interno Epson para almofadas de tinta). Tudo sem depender do driver do Windows.
+        </div>
+
+        <div class="grid-kpi">
+          <div class="card">
+            <div class="kpi-label">Saúde Geral</div>
+            <div class="kpi-value" id="kpi-saude">—</div>
+            <div class="kpi-sub" id="kpi-visor">Visor LCD: —</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Modelo &amp; Serial</div>
+            <div class="kpi-value" id="kpi-modelo" style="font-size:1.05rem;">—</div>
+            <div class="kpi-sub" id="kpi-serial">Serial: —</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Firmware &amp; Uptime</div>
+            <div class="kpi-value" id="kpi-fw" style="font-size:1.02rem;">—</div>
+            <div class="kpi-sub" id="kpi-uptime">Uptime: —</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Contadores de Páginas</div>
+            <div class="kpi-value" id="kpi-paginas">—</div>
+            <div class="kpi-sub" id="kpi-almofada">Almofadas: —</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Diagnóstico Inteligente (Causa Provável &amp; Ação)</h2>
+          <div id="lista-achados"><p class="muted">Executando análise...</p></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>Níveis de Tinta (CMYK)</h2>
+            <div id="lista-tintas"><p class="muted">Aguardando coleta...</p></div>
+          </div>
+          <div class="card">
+            <h2>Comparativo de Papel (Memória SNMP × IPP)</h2>
+            <div id="papel-resumo"><p class="muted">Aguardando coleta...</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 2: HISTÓRICO E MONITORAMENTO -->
+      <section id="tab-historico" class="tab-panel">
+        <div class="explain-box">
+          <strong>Histórico SQLite &amp; Monitoramento Contínuo</strong> (inspirado em <code>printer-monitor</code> e <code>print-monitor-local</code>): Cada verificação é salva automaticamente no banco local <code>historico_impressora.db</code>. Você pode acompanhar a evolução do total de páginas, consumo de tinta e ativar coletas automáticas em segundo plano.
+        </div>
+
+        <div class="card">
+          <h2>Monitoramento Automático em Segundo Plano</h2>
+          <div class="form-row">
+            <label class="check">
+              <input type="checkbox" id="mon-ativo" />
+              <strong>Ativar coleta periódica automática</strong>
+            </label>
+            <span class="muted">Intervalo (minutos):</span>
+            <input type="number" id="mon-intervalo" value="15" min="1" max="1440" style="width:90px;" />
+            <button class="btn-ok" onclick="salvarMonitor()">💾 Salvar Monitoramento</button>
+            <button class="btn-sec" onclick="carregarHistorico()">🔄 Atualizar Histórico</button>
+            <button class="btn-sec" onclick="exportarCsv()">📊 Baixar Planilha CSV</button>
+          </div>
+          <div class="muted" id="mon-status-txt">Status: carregando...</div>
+        </div>
+
+        <div class="grid-kpi">
+          <div class="card">
+            <div class="kpi-label">Coletas Registradas</div>
+            <div class="kpi-value" id="hist-total">0</div>
+            <div class="kpi-sub">Salvas em SQLite local</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Páginas no Período</div>
+            <div class="kpi-value" id="hist-delta">0</div>
+            <div class="kpi-sub">Variação entre 1ª e última coleta</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Contador Atual</div>
+            <div class="kpi-value" id="hist-atual">—</div>
+            <div class="kpi-sub" id="hist-inicial">Inicial: —</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Evolução do Total de Páginas Impressas</h2>
+          <div id="grafico-paginas" class="chart-box"><p class="muted">Faça ao menos 2 coletas para visualizar o gráfico evolutivo.</p></div>
+        </div>
+
+        <div class="card">
+          <h2>Últimas Coletas Registradas</h2>
+          <div id="tabela-historico" style="overflow-x:auto;"><p class="muted">Carregando histórico...</p></div>
+        </div>
+      </section>
+
+      <!-- ABA 3: CONFIGURAÇÕES E ESCRITA -->
+      <section id="tab-escrita" class="tab-panel">
+        <div class="explain-box">
+          <strong>O que pode ser alterado por aqui:</strong> Você pode alterar diretamente as configurações da fila de impressão no <strong>Windows</strong> (Tamanho do Papel, Frente e Verso, Cor e Limpeza de Fila travada). Já o tamanho físico da bandeja traseira na L4260 fica na memória interna da impressora (ajustável no visor LCD em 2 cliques).
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>Impressoras Instaladas no Windows</span>
+            <button class="btn-sec" onclick="carregarWindows()">🔄 Atualizar Filas</button>
+          </h2>
+          <div id="tabela-windows"><p class="muted">Carregando filas do Windows...</p></div>
+        </div>
+
+        <div class="card">
+          <h2>Alterar Configuração da Fila no Windows (Escrita Direta)</h2>
+          <div class="form-row">
+            <select id="win-printer-select" style="min-width:240px;"></select>
+            <select id="win-paper">
+              <option value="A4">Papel: A4 (210 × 297 mm)</option>
+              <option value="Letter">Papel: Carta / Letter</option>
+              <option value="Legal">Papel: Ofício / Legal</option>
+              <option value="A5">Papel: A5</option>
+              <option value="A6">Papel: A6</option>
+            </select>
+            <select id="win-duplex">
+              <option value="OneSided">Um Lado (Simples)</option>
+              <option value="TwoSidedLongEdge">Frente e Verso (Borda Longa)</option>
+              <option value="TwoSidedShortEdge">Frente e Verso (Borda Curta)</option>
+            </select>
+            <select id="win-cor">
+              <option value="true">Colorido</option>
+              <option value="false">Preto e Branco</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <button class="btn-ok" onclick="aplicarConfigWindows()">✅ Salvar no Windows</button>
+            <button class="btn-warn" onclick="limparFilaWindows()">🧹 Limpar Fila de Impressão</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Checklist para Deixar a L4260 o Menos Travada Possível</h2>
+          <div class="finding ok">
+            <h3>1. Memória da Bandeja em A4 (Visor LCD)</h3>
+            <p><strong>Configurações</strong> → <strong>Configuração do Papel</strong> → <strong>Tamanho do Papel</strong> → <strong>A4</strong> (Tipo: Papel Comum).</p>
+          </div>
+          <div class="finding aviso">
+            <h3>2. Desativar Avisos de Divergência de Papel (Visor LCD)</h3>
+            <p><strong>Configurações</strong> → <strong>Configurações da Impressora</strong> → <strong>Aviso de Erro de Configuração de Papel</strong> → <strong>Desativar</strong>.</p>
+          </div>
+          <div class="finding ok">
+            <h3>3. Alinhamento Físico da Guia Lateral</h3>
+            <p>Encoste a guia azul da bandeja traseira na borda da folha A4 (sem dobrar) para que o sensor de largura (PW) não detecte folha torta no meio da impressão.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 3B: PAINEL ADMIN EPSON (EWS) -->
+      <section id="tab-admin" class="tab-panel">
+        <div class="explain-box">
+          <strong>Controle Administrativo Direto da Impressora (EWS <code>/PRESENTATION/ADVANCED</code>):</strong> Autentica oficialmente com a senha de administrador da sua Epson (por padrão, o número de série) para ler e gravar <strong>Definições de Erro</strong>, <strong>Poupança de Energia</strong>, <strong>IP Fixo/DNS</strong>, <strong>Estado do Hardware</strong> e o <strong>Contador Detalhado (1 face × 2 faces / P&amp;B × Cor)</strong>.
+        </div>
+
+        <div class="card">
+          <h2>Autenticação no Painel Administrativo da Epson</h2>
+          <div class="form-row">
+            <span class="muted">Senha Admin (padrão = Serial):</span>
+            <input type="password" id="ews-senha" placeholder="Número de série da impressora" style="width:220px;" />
+            <button class="btn-sec" onclick="preencherSerialComoSenha()">🔑 Usar Serial Detectado</button>
+            <button onclick="carregarPainelAdmin()">🔄 Ler Tudo do Painel Admin</button>
+          </div>
+          <div class="muted" id="ews-status">Informe a senha (ou clique em "Usar Serial Detectado") e clique em "Ler Tudo do Painel Admin".</div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>Definições de Erro (Destravar Impressão)</h2>
+            <div class="form-row"><label class="check"><input type="checkbox" id="ews-psize" /> Aviso de tamanho de papel</label></div>
+            <div class="form-row"><label class="check"><input type="checkbox" id="ews-ptype" /> Aviso de tipo de papel</label></div>
+            <div class="form-row"><label class="check"><input type="checkbox" id="ews-autoerr" /> <strong>Resolução automática de erros (recomendado ativo)</strong></label></div>
+            <button class="btn-ok" onclick="salvarAdmin('definicoes_erro')">💾 Salvar Definições de Erro</button>
+          </div>
+
+          <div class="card">
+            <h2>Poupança de Energia</h2>
+            <div class="form-row">
+              <span class="muted">Suspensão (1–60 min):</span>
+              <input type="number" id="ews-sleep" min="1" max="60" value="60" style="width:90px;" />
+            </div>
+            <div class="form-row">
+              <span class="muted">Auto-desligar:</span>
+              <select id="ews-autooff">
+                <option value="NONE">Nenhum (Desativado)</option>
+                <option value="TIME30">30 minutos</option>
+                <option value="TIME60">60 minutos</option>
+                <option value="TIME120">120 minutos</option>
+                <option value="TIME240">240 minutos</option>
+                <option value="TIME480">480 minutos</option>
+                <option value="TIME720">720 minutos</option>
+              </select>
+            </div>
+            <button class="btn-ok" onclick="salvarAdmin('energia')">💾 Salvar Energia</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Rede TCP/IP &amp; DNS (IP Fixo / Manual)</h2>
+          <div class="form-row">
+            <select id="ews-modo-ip">
+              <option value="AUTO">IP: Automático (DHCP)</option>
+              <option value="MANUAL">IP: Manual (Fixo)</option>
+            </select>
+            <input type="text" id="ews-ip" placeholder="IP" style="width:135px;" />
+            <input type="text" id="ews-mask" placeholder="Máscara" style="width:135px;" />
+            <input type="text" id="ews-gw" placeholder="Gateway" style="width:135px;" />
+          </div>
+          <div class="form-row">
+            <select id="ews-modo-dns">
+              <option value="AUTO">DNS: Automático</option>
+              <option value="MANUAL">DNS: Manual</option>
+            </select>
+            <input type="text" id="ews-dns1" placeholder="DNS Primário" style="width:135px;" />
+            <input type="text" id="ews-dns2" placeholder="DNS Secundário" style="width:135px;" />
+            <button class="btn-warn" onclick="salvarAdmin('rede_tcpip')">💾 Gravar Rede TCP/IP</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>Estado de Utilização (1 Face × 2 Faces / P&amp;B × Cor)</h2>
+            <div id="ews-utilizacao"><p class="muted">Leia o painel admin para carregar a tabela detalhada de uso.</p></div>
+          </div>
+          <div class="card">
+            <h2>Estado do Hardware (Scanner &amp; Wi-Fi)</h2>
+            <div id="ews-hardware"><p class="muted">Leia o painel admin para verificar o hardware.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 4: LABORATÓRIO EPSON -->
+      <section id="tab-epson" class="tab-panel">
+        <div class="explain-box">
+          <strong>Manutenção Básica &amp; Laboratório Profundo Epson:</strong> Execute rotinas essenciais de impressão e manutenção diretamente pela rede (<strong>ESC/P2 na porta 9100</strong>, <strong>IPP</strong> e <strong>Windows</strong>) ou acesse o protocolo proprietário <strong>@BDC ST2 / EEPROM</strong> via Wi-Fi ou Cabo USB.
+        </div>
+
+        <div class="card">
+          <h2>🛠️ Funções Básicas de Manutenção &amp; Testes de Impressão</h2>
+          <p class="muted" style="margin-bottom:12px;">
+            Comandos <strong>reais</strong> enviados diretamente para a L4260 via <strong>LPR (porta 515)</strong>, <strong>RAW (porta 9100)</strong>, <strong>IPP</strong> e <strong>Windows</strong> (não dependem do modo Dry-Run abaixo).
+          </p>
+          <div class="form-row">
+            <button class="btn-ok" onclick="executarManutencao('pagina_teste_windows')">🖨️ Página de Teste (Windows A4)</button>
+            <button onclick="executarManutencao('verificacao_jatos')">🎯 Verificação de Jatos (Nozzle Check)</button>
+            <button onclick="executarManutencao('teste_cores_escp2')">🎨 Teste de Cores CMYK (ESC/P2)</button>
+            <button class="btn-sec" onclick="executarManutencao('identificar_impressora')">🔔 Identificar Impressora (Sinal Visor)</button>
+          </div>
+          <div class="form-row">
+            <button class="btn-warn" onclick="executarManutencao('limpeza_cabeca')">🧼 Limpeza de Cabeça Normal</button>
+            <button class="btn-danger" onclick="executarManutencao('limpeza_profunda')">💦 Limpeza Profunda (Power Clean)</button>
+            <button class="btn-sec" onclick="executarManutencao('ejetar_papel')">📄 Ejetar Folha (Form Feed)</button>
+          </div>
+          <div class="muted" id="manut-status" style="margin-top:4px;">Dica: Faça primeiro a <strong>Verificação de Jatos</strong> para conferir se há falhas antes de gastar tinta com limpeza de cabeça.</div>
+        </div>
+
+        <div class="card">
+          <h2>Conexão &amp; Leitura Profunda (@BDC / Almofadas)</h2>
+          <div class="form-row">
+            <select id="epson-transporte">
+              <option value="wifi">Transporte: Wi-Fi (SNMP)</option>
+              <option value="usb">Transporte: Cabo USB (IEEE 1284.4 / D4)</option>
+            </select>
+            <input type="text" id="epson-modelo" value="L4160" title="Perfil compatível no epson_print_conf" style="width:110px;" />
+            <button class="btn-sec" onclick="listarUsb()">🔌 Detectar Cabo USB</button>
+            <button onclick="lerEpsonProfundo()">🔎 Ler Status Profundo (@BDC)</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>Ações de Escrita &amp; Manutenção (Com Dry-Run)</h2>
+            <p class="muted" style="margin-bottom:10px;">Mantenha <strong>Dry-Run</strong> marcado para simular o comando sem gravar nada na memória da impressora.</p>
+            <div class="form-row">
+              <label class="check">
+                <input type="checkbox" id="chk-dry-run" checked />
+                <strong>Modo Simulação (Dry-Run — seguro)</strong>
+              </label>
+            </div>
+            <div class="form-row">
+              <input type="number" id="input-poweroff" value="65535" min="0" max="65535" style="width:120px;" />
+              <button class="btn-sec" onclick="executarAcaoEpson('write_poweroff_timer')">⏱️ Gravar Timer Desligamento</button>
+            </div>
+            <div class="form-row">
+              <button class="btn-warn" onclick="executarAcaoEpson('temp_reset_waste_ink')">♻️ Reset Temporário Almofada</button>
+              <button class="btn-danger" onclick="executarAcaoEpson('reset_waste_ink')">⚠️ Zerar Contadores Almofada</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Leitor / Dump de EEPROM (Somente Leitura)</h2>
+            <p class="muted" style="margin-bottom:10px;">Consulte endereços específicos (ex: <code>0x30, 0x31</code>) ou faça dump de uma faixa (ex: <code>0</code> até <code>32</code>). Requer USB em firmwares novos.</p>
+            <div class="form-row">
+              <input type="text" id="eeprom-addrs" placeholder="Endereços ex: 0x30, 0x31" style="flex:1;" />
+              <button class="btn-sec" onclick="lerEeprom('enderecos')">📖 Ler Endereços</button>
+            </div>
+            <div class="form-row">
+              <input type="text" id="eeprom-ini" value="0" style="width:80px;" placeholder="Início" />
+              <span class="muted">até</span>
+              <input type="text" id="eeprom-fim" value="32" style="width:80px;" placeholder="Fim" />
+              <button class="btn-sec" onclick="lerEeprom('faixa')">📥 Dump Faixa</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Console de Saída Epson (@BDC / USB / EEPROM)</h2>
+          <pre id="console-epson" class="console">Pronto. Clique em "Ler Status Profundo (@BDC)" ou "Detectar Cabo USB".</pre>
+        </div>
+
+        <div class="card">
+          <h2>Perfil Técnico L4260 Extraído dos Repositórios Clonados</h2>
+          <pre id="perfil-l4260" class="console">Carregando perfil técnico da L4260...</pre>
+        </div>
+      </section>
+
+      <!-- ABA 5: AUDITORIA DE REDE E BRUTOS -->
+      <section id="tab-rede" class="tab-panel">
+        <div class="explain-box">
+          <strong>Auditoria de Rede &amp; Dados Brutos</strong> (inspirado em <code>Cartriage</code>): Verifica conectividade ICMP, portas TCP/UDP, TLS/IPPS, qualidade do sinal Wi-Fi e exibe o retorno JSON bruto de todos os protocolos consultados.
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>Conectividade &amp; Portas</h2>
+            <div id="tabela-portas"><p class="muted">Aguardando coleta...</p></div>
+          </div>
+          <div class="card">
+            <h2>Informações Wi-Fi (Interface Web Epson)</h2>
+            <div id="tabela-wifi"><p class="muted">Aguardando coleta...</p></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Retorno JSON Completo (SNMP + IPP + Web + @BDC)</h2>
+          <pre id="json-bruto" class="console">{}</pre>
+        </div>
+      </section>
+
+      <!-- ABA 6: PROJETOS CLONADOS E GUIA EXPLICATIVO -->
+      <section id="tab-guia" class="tab-panel">
+        <div class="explain-box">
+          <strong>Todos os 8 repositórios do GitHub foram clonados localmente na pasta <code>vendor/</code></strong>, analisados em profundidade e seus melhores recursos foram unificados neste sistema em Português do Brasil.
+        </div>
+
+        <div class="card">
+          <h2>Análise dos 8 Repositórios Clonados em <code>vendor/</code></h2>
+          <div id="tabela-repos" style="overflow-x:auto;"><p class="muted">Carregando análise...</p></div>
+        </div>
+
+        <div class="card">
+          <h2>Glossário Explicativo (Entenda Cada Termo Técnico)</h2>
+          <table>
+            <tr><th>Termo / Protocolo</th><th>Explicação Simples em Português</th></tr>
+            <tr><td><strong>SNMP (UDP 161)</strong></td><td>Protocolo padrão de diagnóstico de rede. É por ele que lemos o total real de páginas (<code>prtMarkerLifeCount</code>), páginas desde que foi ligada (<code>prtMarkerPowerOnCount</code>) e o tamanho físico do papel gravado na memória da bandeja em micrômetros.</td></tr>
+            <tr><td><strong>IPP / IPPS (TCP 631)</strong></td><td>Protocolo moderno de impressão em rede (Internet Printing Protocol). Na L4260, exige criptografia TLS (IPPS) e retorna os percentuais de tinta CMYK, duplex e estados detalhados (como <code>media-empty-report</code>).</td></tr>
+            <tr><td><strong>@BDC ST2 (Epson)</strong></td><td>Protocolo binário proprietário da Epson. Revela informações que o SNMP padrão esconde, como data exata do firmware e o estado real das duas almofadas de tinta (<code>maintenance_box_1</code> e <code>2</code>).</td></tr>
+            <tr><td><strong>EEPROM</strong></td><td>Memória interna não-volátil da placa lógica da impressora onde ficam gravados contadores internos, número de série e timers. Em firmwares recentes, a Epson bloqueia acesso de escrita via Wi-Fi, exigindo conexão via cabo USB (IEEE 1284.4 / D4).</td></tr>
+            <tr><td><strong>Sensores PW e PE</strong></td><td><strong>PW (Paper Width)</strong> fica no carro de impressão e mede a largura da folha enquanto imprime; <strong>PE (Paper End)</strong> detecta o início e o fim do papel. Quando a bandeja está configurada como Carta (215,9 mm) e entra folha A4 (210 mm), o sensor detecta a diferença e aborta no meio da página.</td></tr>
+            <tr><td><strong>Almofada (Waste Ink)</strong></td><td>Esponja interna que absorve tinta descartada nas limpezas de cabeçote. A impressora mantém um contador para evitar vazamento e só aciona bloqueio após milhares de páginas.</td></tr>
+            <tr><td><strong>Modo Dry-Run</strong></td><td>Modo de simulação segura: executa todo o diagnóstico e valida a comunicação sem gravar nenhum byte na memória física da impressora.</td></tr>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    function mostrarToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 4500);
+    }
+
+    function trocarAba(id, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + id).classList.add("active");
+      btn.classList.add("active");
+      if (id === "historico") carregarHistorico();
+      if (id === "guia" || id === "epson") carregarRepositorios();
+    }
+
+    function getIp() {
+      const ip = document.getElementById("ip-input").value.trim();
+      document.getElementById("link-ews").href = "https://" + ip;
+      return ip;
+    }
+
+    async function buscarNaRede() {
+      mostrarToast("Varrendo as sub-redes locais em busca de impressoras...");
+      try {
+        const res = await fetch("/api/descobrir");
+        const data = await res.json();
+        const box = document.getElementById("descoberta-box");
+        const lista = document.getElementById("descoberta-lista");
+        box.style.display = "block";
+        if (!data.impressoras || !data.impressoras.length) {
+          lista.innerHTML = '<p class="muted">Nenhuma impressora encontrada nas sub-redes locais.</p>';
+          return;
+        }
+        lista.innerHTML = data.impressoras.map(p => `
+          <div class="form-row" style="justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border);">
+            <div><strong>${p.ip}</strong> — ${p.modelo} (${p.fabricante}) <span class="muted">| Portas: ${p.portas_abertas.join(", ")}</span></div>
+            <button class="btn-sec" onclick="selecionarIp('${p.ip}')">Selecionar</button>
+          </div>
+        `).join("");
+        mostrarToast(`${data.impressoras.length} impressora(s) localizada(s).`);
+      } catch (e) {
+        mostrarToast("Erro na busca de rede: " + e.message);
+      }
+    }
+
+    function selecionarIp(ip) {
+      document.getElementById("ip-input").value = ip;
+      document.getElementById("descoberta-box").style.display = "none";
+      executarDiagnostico();
+    }
+
+    async function executarDiagnostico() {
+      const ip = getIp();
+      const btn = document.getElementById("btn-diag");
+      btn.disabled = true;
+      btn.textContent = "⏳ Coletando...";
+      document.getElementById("subtitulo-status").textContent = `Coletando SNMP, IPP, Web e @BDC de ${ip}...`;
+      try {
+        const res = await fetch(`/api/diagnostico?ip=${encodeURIComponent(ip)}`);
+        const data = await res.json();
+        renderizarGeral(data);
+        carregarHistorico();
+        document.getElementById("subtitulo-status").textContent = `Última coleta salva no SQLite em ${data.timestamp} (${ip})`;
+        mostrarToast("Diagnóstico completo atualizado e salvo no histórico!");
+      } catch (e) {
+        mostrarToast("Erro na coleta: " + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "⚡ Atualizar Tudo";
+      }
+    }
+
+    function renderizarGeral(d) {
+      const r = d.resumo || {};
+      const badgeClass = d.saude_geral === "SAUDÁVEL" ? "badge-ok" : (d.saude_geral === "ATENÇÃO" ? "badge-warn" : "badge-critico");
+      document.getElementById("kpi-saude").innerHTML = `<span class="badge ${badgeClass}">${d.saude_geral}</span>`;
+      document.getElementById("kpi-visor").textContent = `Visor LCD: ${r.visor_lcd || "—"} | IPP: ${r.estado_ipp || "—"}`;
+      document.getElementById("kpi-modelo").textContent = r.modelo || "—";
+      ultimoSerialDetectado = r.serial || "";
+      document.getElementById("kpi-serial").textContent = `Serial: ${r.serial || "—"} | Host: ${r.hostname || "—"}`;
+
+      const bdc = d.epson_proprietario && d.epson_proprietario.dados ? d.epson_proprietario.dados : null;
+      const fwExtra = bdc && bdc.firmware_version ? ` (${bdc.firmware_version})` : "";
+      document.getElementById("kpi-fw").textContent = (r.firmware || "—") + fwExtra;
+      document.getElementById("kpi-uptime").textContent = `Uptime: ${r.uptime_formatado || "—"}`;
+
+      const pLigada = r.paginas_desde_ligada != null ? ` (${r.paginas_desde_ligada} desde ligada)` : "";
+      document.getElementById("kpi-paginas").textContent = r.total_paginas != null ? `${r.total_paginas} págs${pLigada}` : "—";
+
+      let almofadaTxt = "Almofadas: não lidas";
+      if (bdc && bdc.printer_status) {
+        almofadaTxt = `Almofadas: #1 ${bdc.printer_status.maintenance_box_1 || "—"} | #2 ${bdc.printer_status.maintenance_box_2 || "—"}`;
+      }
+      document.getElementById("kpi-almofada").textContent = almofadaTxt;
+
+      // Achados
+      const achadosEl = document.getElementById("lista-achados");
+      achadosEl.innerHTML = (d.achados && d.achados.length)
+        ? d.achados.map(a => `
+            <div class="finding ${a.severidade}">
+              <h3>${a.titulo}</h3>
+              <p><strong>Detalhe:</strong> ${a.detalhe}</p>
+              <p><strong>Causa provável:</strong> ${a.causa}</p>
+              <p><strong>Ação recomendada:</strong> ${a.acao}</p>
+            </div>
+          `).join("")
+        : '<p class="muted">Nenhum achado registrado.</p>';
+
+      // Tintas
+      const tintasEl = document.getElementById("lista-tintas");
+      tintasEl.innerHTML = (d.tintas && d.tintas.length)
+        ? d.tintas.map(t => {
+            const pct = Math.max(0, Math.min(100, t.nivel_pct || 0));
+            const cor = t.cor_hex === "#000000" ? "#475569" : t.cor_hex;
+            return `
+              <div class="ink-row">
+                <div class="ink-header">
+                  <span><strong>${t.nome}</strong> ${t.baixo ? '<span class="badge badge-warn">BAIXO</span>' : ''}</span>
+                  <span><strong>${pct}%</strong> <span class="muted">(alerta ≤ ${t.limite_baixo_pct}%)</span></span>
+                </div>
+                <div class="ink-bar-bg"><div class="ink-bar-fill" style="width:${pct}%; background:${cor};"></div></div>
+              </div>`;
+          }).join("")
+        : '<p class="muted">Níveis de tinta não retornados via IPP.</p>';
+
+      // Papel
+      const p = d.papel || {};
+      const ehCartaSnmp = (p.snmp_formato_detectado || "").includes("Carta");
+      document.getElementById("papel-resumo").innerHTML = `
+        <table>
+          <tr><th>Fonte</th><th>Valor Atual</th></tr>
+          <tr><td>Bandeja (SNMP)</td><td>${p.bandeja || "—"}</td></tr>
+          <tr><td>Memória SNMP (mm)</td><td><strong>${p.snmp_largura_mm ?? "?"} × ${p.snmp_altura_mm ?? "?"} mm</strong> → <span class="badge ${ehCartaSnmp ? 'badge-critico' : 'badge-ok'}">${p.snmp_formato_detectado || "—"}</span></td></tr>
+          <tr><td>IPP media-default</td><td><code>${p.ipp_media_default || "—"}</code></td></tr>
+          <tr><td>IPP media-ready</td><td><code>${JSON.stringify(p.ipp_media_ready || [])}</code></td></tr>
+          <tr><td>Recursos</td><td>${p.suporta_a4 ? "✅ A4" : "❌"} | ${p.duplex_suportado ? "✅ Frente e Verso" : "❌"} | ${p.color_suportado ? "✅ Colorida" : "P&B"}</td></tr>
+        </table>`;
+
+      // Portas e Wi-Fi
+      const c = d.conectividade || {};
+      const portas = c.portas_tcp || {};
+      let htmlPortas = `<table><tr><th>Serviço / Porta</th><th>Status</th></tr>`;
+      htmlPortas += `<tr><td>Ping ICMP</td><td>${c.ping && c.ping.ok ? `<span class="badge badge-ok">OK (${c.ping.media_ms ?? "?"} ms)</span>` : '<span class="badge badge-critico">FALHOU</span>'}</td></tr>`;
+      htmlPortas += `<tr><td>UDP 161 (SNMP)</td><td>${c.udp_161_snmp ? '<span class="badge badge-ok">RESPONDENDO</span>' : '<span class="badge badge-critico">SEM RESPOSTA</span>'}</td></tr>`;
+      for (const k of Object.keys(portas)) {
+        const pt = portas[k];
+        htmlPortas += `<tr><td>TCP ${pt.porta} (${pt.servico})</td><td>${pt.aberta ? '<span class="badge badge-ok">ABERTA</span>' : '<span class="badge badge-critico">FECHADA</span>'}</td></tr>`;
+      }
+      htmlPortas += `</table>`;
+      document.getElementById("tabela-portas").innerHTML = htmlPortas;
+
+      const wifi = c.wifi || {};
+      const wifiKeys = Object.keys(wifi);
+      document.getElementById("tabela-wifi").innerHTML = wifiKeys.length
+        ? `<table>` + wifiKeys.map(k => `<tr><td><strong>${k}</strong></td><td>${wifi[k]}</td></tr>`).join("") + `</table>`
+        : '<p class="muted">Sem dados Wi-Fi retornados pela página web.</p>';
+
+      document.getElementById("json-bruto").textContent = JSON.stringify(d, null, 2);
+      if (d.epson_proprietario && d.epson_proprietario.saida_bruta) {
+        document.getElementById("console-epson").textContent = d.epson_proprietario.saida_bruta;
+      }
+    }
+
+    async function carregarHistorico() {
+      try {
+        const [resH, resM] = await Promise.all([fetch("/api/historico"), fetch("/api/monitor")]);
+        const h = await resH.json();
+        const m = await resM.json();
+
+        document.getElementById("hist-total").textContent = h.total_registros || 0;
+        document.getElementById("hist-delta").textContent = `+${h.delta_paginas_periodo || 0} págs`;
+        document.getElementById("hist-atual").textContent = h.paginas_atual != null ? `${h.paginas_atual} págs` : "—";
+        document.getElementById("hist-inicial").textContent = `Inicial: ${h.paginas_inicial != null ? h.paginas_inicial + " págs" : "—"}`;
+
+        document.getElementById("mon-ativo").checked = !!m.ativo;
+        document.getElementById("mon-intervalo").value = m.intervalo_min || 15;
+        document.getElementById("mon-status-txt").textContent = m.ativo
+          ? `Ativo — coletando ${m.ip} a cada ${m.intervalo_min} min.`
+          : "Desligado — coletas apenas sob demanda.";
+        document.getElementById("side-monitor").textContent = m.ativo ? `Ativo (${m.intervalo_min}m)` : "Desligado";
+
+        renderizarGraficoSvg(h.serie_cronologica || []);
+
+        const regs = h.registros || [];
+        document.getElementById("tabela-historico").innerHTML = regs.length
+          ? `<table>
+              <tr><th>Data/Hora</th><th>IP</th><th>Saúde</th><th>Páginas</th><th>BK/C/M/Y (%)</th><th>Papel SNMP</th><th>Ping</th></tr>
+              ${regs.slice(0, 30).map(r => `
+                <tr>
+                  <td>${r.timestamp}</td>
+                  <td><code>${r.ip}</code></td>
+                  <td>${r.saude_geral}</td>
+                  <td><strong>${r.total_paginas ?? "—"}</strong></td>
+                  <td>${r.tinta_bk ?? "—"} / ${r.tinta_c ?? "—"} / ${r.tinta_m ?? "—"} / ${r.tinta_y ?? "—"}</td>
+                  <td>${r.papel_snmp || "—"}</td>
+                  <td>${r.ping_ms != null ? r.ping_ms + " ms" : "—"}</td>
+                </tr>`).join("")}
+            </table>`
+          : '<p class="muted">Nenhum registro salvo ainda.</p>';
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function renderizarGraficoSvg(serie) {
+      const box = document.getElementById("grafico-paginas");
+      const pontos = serie.filter(s => typeof s.total_paginas === "number");
+      if (pontos.length < 2) {
+        box.innerHTML = '<p class="muted">Faça ao menos 2 coletas para visualizar a curva de páginas impressas ao longo do tempo.</p>';
+        return;
+      }
+      const w = 780, h = 180, pad = 34;
+      const vals = pontos.map(p => p.total_paginas);
+      const minV = Math.min(...vals);
+      const maxV = Math.max(...vals);
+      const span = Math.max(1, maxV - minV);
+
+      const coords = pontos.map((p, i) => {
+        const x = pad + (i / (pontos.length - 1)) * (w - pad * 2);
+        const y = h - pad - ((p.total_paginas - minV) / span) * (h - pad * 2);
+        return { x, y, val: p.total_paginas, ts: p.timestamp };
+      });
+      const poly = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+      const circles = coords.map(c => `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4" fill="#3b82f6"><title>${c.ts}: ${c.val} páginas</title></circle>`).join("");
+
+      box.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:180px; display:block;">
+          <line x1="${pad}" y1="${h-pad}" x2="${w-pad}" y2="${h-pad}" stroke="#334155" stroke-width="1" />
+          <line x1="${pad}" y1="${pad}" x2="${w-pad}" y2="${pad}" stroke="#1e293b" stroke-dasharray="4" stroke-width="1" />
+          <polyline fill="none" stroke="#3b82f6" stroke-width="2.5" points="${poly}" />
+          ${circles}
+          <text x="${pad}" y="18" fill="#94a3b8" font-size="11">Máx: ${maxV} págs</text>
+          <text x="${pad}" y="${h-10}" fill="#94a3b8" font-size="11">Mín: ${minV} págs</text>
+          <text x="${w-pad-130}" y="${h-10}" fill="#94a3b8" font-size="11">${pontos.length} pontos salvos</text>
+        </svg>`;
+    }
+
+    async function salvarMonitor() {
+      const ativo = document.getElementById("mon-ativo").checked;
+      const intervalo_min = parseInt(document.getElementById("mon-intervalo").value, 10) || 15;
+      const ip = getIp();
+      const res = await fetch("/api/monitor", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ativo, intervalo_min, ip }),
+      });
+      await res.json();
+      mostrarToast(ativo ? `Monitoramento automático ativado (${intervalo_min} min).` : "Monitoramento automático desligado.");
+      carregarHistorico();
+    }
+
+    async function carregarWindows() {
+      try {
+        const res = await fetch("/api/windows/impressoras");
+        const data = await res.json();
+        const lista = data.impressoras || [];
+        const sel = document.getElementById("win-printer-select");
+        sel.innerHTML = lista.map(p => `<option value="${p.nome}">${p.nome} (${p.papel})</option>`).join("");
+        const epson = lista.find(p => p.nome.toLowerCase().includes("l4260") || p.nome.toLowerCase().includes("epson"));
+        if (epson) sel.value = epson.nome;
+
+        document.getElementById("tabela-windows").innerHTML = lista.length
+          ? `<table>
+              <tr><th>Nome</th><th>Porta</th><th>Papel</th><th>Duplex</th><th>Cor</th><th>Na Fila</th></tr>
+              ${lista.map(p => `
+                <tr>
+                  <td><strong>${p.nome}</strong></td>
+                  <td><code>${p.porta}</code></td>
+                  <td><span class="badge ${p.papel === 'A4' ? 'badge-ok' : 'badge-warn'}">${p.papel}</span></td>
+                  <td>${p.duplex}</td>
+                  <td>${p.cor ? 'Colorido' : 'P&B'}</td>
+                  <td>${p.trabalhos_na_fila}</td>
+                </tr>`).join("")}
+            </table>`
+          : '<p class="muted">Nenhuma impressora encontrada no Windows.</p>';
+      } catch (e) {
+        mostrarToast("Erro ao carregar filas do Windows: " + e.message);
+      }
+    }
+
+    async function aplicarConfigWindows() {
+      const payload = {
+        nome_impressora: document.getElementById("win-printer-select").value,
+        tamanho_papel: document.getElementById("win-paper").value,
+        duplex: document.getElementById("win-duplex").value,
+        cor: document.getElementById("win-cor").value === "true",
+      };
+      const res = await fetch("/api/windows/configurar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      mostrarToast(data.mensagem || "Configuração aplicada.");
+      carregarWindows();
+    }
+
+    async function limparFilaWindows() {
+      const nome = document.getElementById("win-printer-select").value;
+      const res = await fetch("/api/windows/limpar-fila", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nome_impressora: nome }),
+      });
+      const data = await res.json();
+      mostrarToast(data.mensagem || "Fila limpa.");
+      carregarWindows();
+    }
+
+    async function listarUsb() {
+      document.getElementById("console-epson").textContent = "Procurando impressoras Epson via cabo USB...";
+      const res = await fetch("/api/epson/usb");
+      const data = await res.json();
+      document.getElementById("console-epson").textContent = (data.saida || "") + (data.erro ? "\n[STDERR]\n" + data.erro : "") || "Nenhum dispositivo USB Epson detectado.";
+    }
+
+    async function lerEpsonProfundo() {
+      const usarUsb = document.getElementById("epson-transporte").value === "usb";
+      const modelo = document.getElementById("epson-modelo").value.trim() || "L4160";
+      const ip = getIp();
+      document.getElementById("console-epson").textContent = `Executando leitura profunda (@BDC) via ${usarUsb ? 'USB' : 'Wi-Fi (' + ip + ')'}...`;
+      const res = await fetch(`/api/epson/ler?ip=${encodeURIComponent(ip)}&usb=${usarUsb}&modelo=${encodeURIComponent(modelo)}`);
+      const data = await res.json();
+      document.getElementById("console-epson").textContent = (data.saida_bruta || "") + (data.erro ? "\n[STDERR]\n" + data.erro : "");
+    }
+
+    let ultimoSerialDetectado = "";
+
+    function preencherSerialComoSenha() {
+      if (ultimoSerialDetectado && ultimoSerialDetectado !== "Indisponível") {
+        document.getElementById("ews-senha").value = ultimoSerialDetectado;
+        mostrarToast("Número de série preenchido como senha.");
+      } else {
+        mostrarToast("Execute 'Atualizar Tudo' primeiro para detectar o número de série.");
+      }
+    }
+
+    async function carregarPainelAdmin() {
+      const ip = getIp();
+      const senha = document.getElementById("ews-senha").value.trim();
+      if (!senha) {
+        mostrarToast("Informe a senha de administrador primeiro.");
+        return;
+      }
+      document.getElementById("ews-status").textContent = "Autenticando e lendo páginas avançadas da impressora...";
+      try {
+        const res = await fetch("/api/ews/ler", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ip, senha }),
+        });
+        const d = await res.json();
+        if (!d.ok) {
+          document.getElementById("ews-status").textContent = d.mensagem || "Erro ao ler painel admin.";
+          mostrarToast(d.mensagem || "Falha ao autenticar.");
+          return;
+        }
+        document.getElementById("ews-status").textContent = "Painel administrativo sincronizado com sucesso!";
+        const err = d.definicoes_erro || {};
+        document.getElementById("ews-psize").checked = !!err.aviso_tamanho_papel;
+        document.getElementById("ews-ptype").checked = !!err.aviso_tipo_papel;
+        document.getElementById("ews-autoerr").checked = !!err.resolucao_automatica;
+
+        const pwr = d.energia || {};
+        document.getElementById("ews-sleep").value = pwr.suspensao_min ?? 60;
+        document.getElementById("ews-autooff").value = pwr.auto_desligar || "NONE";
+
+        const nw = d.rede_tcpip || {};
+        document.getElementById("ews-modo-ip").value = nw.modo_ip || "AUTO";
+        document.getElementById("ews-ip").value = nw.ip || "";
+        document.getElementById("ews-mask").value = nw.mascara || "";
+        document.getElementById("ews-gw").value = nw.gateway || "";
+        document.getElementById("ews-modo-dns").value = nw.modo_dns || "AUTO";
+        document.getElementById("ews-dns1").value = nw.dns_primario || "";
+        document.getElementById("ews-dns2").value = nw.dns_secundario || "";
+
+        const uso = d.utilizacao || [];
+        document.getElementById("ews-utilizacao").innerHTML = uso.length
+          ? `<table>
+              <tr><th>Formato</th><th>1 Face P&amp;B</th><th>1 Face Cor</th><th>2 Faces P&amp;B</th><th>2 Faces Cor</th></tr>
+              ${uso.map(u => `<tr><td><strong>${u.formato}</strong></td><td>${u.uma_face_pb}</td><td>${u.uma_face_cor}</td><td>${u.duas_faces_pb}</td><td>${u.duas_faces_cor}</td></tr>`).join("")}
+            </table>`
+          : '<p class="muted">Sem dados de utilização.</p>';
+
+        const hw = d.hardware || [];
+        document.getElementById("ews-hardware").innerHTML = hw.length
+          ? hw.map(ln => `<div style="padding:6px 0; border-bottom:1px solid var(--border);">${ln}</div>`).join("")
+          : '<p class="muted">Sem dados de hardware.</p>';
+
+        mostrarToast("Painel administrativo carregado!");
+      } catch (e) {
+        mostrarToast("Erro ao ler painel admin: " + e.message);
+      }
+    }
+
+    async function salvarAdmin(secao) {
+      const ip = getIp();
+      const senha = document.getElementById("ews-senha").value.trim();
+      if (!senha) {
+        mostrarToast("Informe a senha de administrador primeiro.");
+        return;
+      }
+      let valores = {};
+      if (secao === "definicoes_erro") {
+        valores = {
+          aviso_tamanho_papel: document.getElementById("ews-psize").checked,
+          aviso_tipo_papel: document.getElementById("ews-ptype").checked,
+          resolucao_automatica: document.getElementById("ews-autoerr").checked,
+        };
+      } else if (secao === "energia") {
+        valores = {
+          suspensao_min: parseInt(document.getElementById("ews-sleep").value, 10) || 60,
+          auto_desligar: document.getElementById("ews-autooff").value,
+        };
+      } else if (secao === "rede_tcpip") {
+        if (!confirm("Gravar as configurações de Rede TCP/IP reiniciará a placa Wi-Fi da impressora por ~6 segundos. Continuar?")) return;
+        valores = {
+          modo_ip: document.getElementById("ews-modo-ip").value,
+          ip: document.getElementById("ews-ip").value,
+          mascara: document.getElementById("ews-mask").value,
+          gateway: document.getElementById("ews-gw").value,
+          modo_dns: document.getElementById("ews-modo-dns").value,
+          dns_primario: document.getElementById("ews-dns1").value,
+          dns_secundario: document.getElementById("ews-dns2").value,
+        };
+      }
+
+      try {
+        const res = await fetch("/api/ews/salvar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ip, senha, secao, valores }),
+        });
+        const d = await res.json();
+        mostrarToast(d.mensagem || "Operação concluída.");
+        if (d.ok && secao !== "rede_tcpip") carregarPainelAdmin();
+      } catch (e) {
+        mostrarToast("Erro ao salvar na impressora: " + e.message);
+      }
+    }
+
+    async function executarManutencao(acao) {
+      const ip = getIp();
+      const nomeWin = (document.getElementById("win-printer-select") || {}).value || "";
+
+      if (acao === "limpeza_profunda" || acao === "limpeza_cabeca") {
+        const aviso = acao === "limpeza_profunda"
+          ? "A Limpeza Profunda (Power Clean) consome uma quantidade maior de tinta. Deseja realmente enviar este comando agora?"
+          : "Deseja iniciar uma Limpeza Normal de Cabeçote na impressora agora?";
+        if (!confirm(aviso)) return;
+      }
+
+      document.getElementById("manut-status").textContent = `Enviando comando real '${acao}' para ${ip}...`;
+      document.getElementById("console-epson").textContent = `Executando manutenção real '${acao}' em ${ip}...`;
+      try {
+        const res = await fetch("/api/manutencao", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ acao, ip, nome_impressora_windows: nomeWin, dry_run: false }),
+        });
+        const data = await res.json();
+        document.getElementById("manut-status").textContent = data.mensagem || "Concluído.";
+        document.getElementById("console-epson").textContent = JSON.stringify(data, null, 2);
+        mostrarToast(data.mensagem || "Comando de manutenção enviado!");
+      } catch (e) {
+        mostrarToast("Erro ao enviar manutenção: " + e.message);
+      }
+    }
+
+    async function executarAcaoEpson(acao) {
+      const dryRun = document.getElementById("chk-dry-run").checked;
+      const usarUsb = document.getElementById("epson-transporte").value === "usb";
+      const modelo = document.getElementById("epson-modelo").value.trim() || "L4160";
+      const ip = getIp();
+      const minutos = parseInt(document.getElementById("input-poweroff").value, 10);
+
+      if (!dryRun) {
+        if (!confirm(`ATENÇÃO: Modo simulação (Dry-Run) está DESATIVADO.\n\nDeseja realmente gravar '${acao}' via ${usarUsb ? 'USB' : 'Wi-Fi'}?`)) return;
+      }
+
+      document.getElementById("console-epson").textContent = `Executando '${acao}' (dry_run=${dryRun})...`;
+      const res = await fetch("/api/epson/acao", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ acao, ip, usar_usb: usarUsb, modelo, dry_run: dryRun, valor_minutos: minutos }),
+      });
+      const data = await res.json();
+      document.getElementById("console-epson").textContent = (data.saida || "") + (data.erro ? "\n[STDERR]\n" + data.erro : "");
+      mostrarToast(data.ok ? "Comando executado!" : "Comando retornou aviso/erro (veja o console).");
+    }
+
+    async function lerEeprom(tipo) {
+      const usarUsb = document.getElementById("epson-transporte").value === "usb";
+      const modelo = document.getElementById("epson-modelo").value.trim() || "L4160";
+      const ip = getIp();
+      const payload = { ip, usar_usb: usarUsb, modelo };
+      if (tipo === "enderecos") {
+        payload.enderecos = document.getElementById("eeprom-addrs").value;
+      } else {
+        payload.faixa_inicio = document.getElementById("eeprom-ini").value;
+        payload.faixa_fim = document.getElementById("eeprom-fim").value;
+      }
+      document.getElementById("console-epson").textContent = `Lendo EEPROM via ${usarUsb ? 'USB' : 'Wi-Fi'}...`;
+      const res = await fetch("/api/epson/eeprom", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      document.getElementById("console-epson").textContent = (data.saida || "") + (data.erro ? "\n[STDERR]\n" + data.erro : "");
+    }
+
+    async function carregarRepositorios() {
+      try {
+        const res = await fetch("/api/repositorios");
+        const data = await res.json();
+        const repos = data.repositorios || [];
+        document.getElementById("tabela-repos").innerHTML = `
+          <table>
+            <tr><th>Repositório</th><th>Status</th><th>Linguagem</th><th>Foco Original</th><th>Como Foi Unificado Neste Sistema</th></tr>
+            ${repos.map(r => `
+              <tr>
+                <td><strong>${r.nome}</strong><br><span class="muted"><code>${r.pasta}</code></span></td>
+                <td>${r.clonado ? '<span class="badge badge-ok">Clonado</span>' : '<span class="badge badge-critico">Ausente</span>'}</td>
+                <td>${r.linguagem}</td>
+                <td>${r.foco}</td>
+                <td>${r.integrado_como}</td>
+              </tr>`).join("")}
+          </table>`;
+        document.getElementById("perfil-l4260").textContent = JSON.stringify(data.perfil_l4260 || {}, null, 2);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function exportarMarkdown() { window.location.href = `/api/exportar-md?ip=${encodeURIComponent(getIp())}`; }
+    function exportarCsv() { window.location.href = "/api/historico/csv"; }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      carregarWindows();
+      carregarRepositorios();
+      // Se não houver IP preenchido, busca automaticamente na rede local
+      if (!getIp()) {
+        await buscarNaRede();
+        const primeiro = document.querySelector("#descoberta-lista button");
+        if (primeiro) primeiro.click();
+      } else {
+        executarDiagnostico();
+      }
+    });
+  </script>
+</body>
+</html>

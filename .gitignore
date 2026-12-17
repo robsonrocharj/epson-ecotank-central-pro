@@ -1,0 +1,19 @@
+# Banco de dados local com histórico pessoal da impressora
+*.db
+*.sqlite
+*.sqlite3
+
+# Repositórios de terceiros clonados localmente
+vendor/
+
+# Relatórios exportados localmente
+diagnostico_*.md
+historico_impressora.csv
+
+# Python / Ambiente virtual
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+*.log

@@ -1,0 +1,12 @@
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+pysnmp>=7.1.20
+pysnmp_sync_adapter>=1.1.0
+pyyaml>=6.0
+epson_escp2>=1.0.4
+pyprintlpr>=1.1.1
+epson-usb>=0.1.2
+pyusb>=1.2
+pillow>=10.0.0
+tomli>=2.0.0
+hexdump2>=1.2.0
