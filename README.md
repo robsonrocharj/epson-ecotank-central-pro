@@ -61,18 +61,24 @@ python main.py --cli --ip 192.168.1.50 --exportar relatorio.md
 
 ---
 
-## 💡 Projetos Open-Source que Serviram de Inspiração
+## 💡 Projetos que Serviram de Inspiração e Conformidade de Licenças
 
-Este sistema unifica ideias, protocolos e boas práticas inspiradas nos seguintes projetos da comunidade open-source no GitHub:
+Este sistema foi escrito **do zero** em Python utilizando protocolos públicos padrão (**RFC 3805 Printer-MIB**, **RFC 2790 Host-Resources-MIB** e **RFC 8010/8011 IPP**), inspirado em ideias, arquiteturas e referências da comunidade nos projetos abaixo.
 
-1. **[Ircama/epson_print_conf](https://github.com/Ircama/epson_print_conf)** — Protocolo proprietário Epson `@BDC ST2`, comunicação USB D4 (`epson-usb`), leitura/escrita EEPROM, status de almofadas de tinta e comandos ESC/P2 via LPR.
-2. **[Zedeldi/epson-printer-snmp](https://github.com/Zedeldi/epson-printer-snmp)** — Mapeamento de OIDs corporativos privados da Epson (`1.3.6.1.4.1.1248...`) via SNMP.
-3. **[lukasz-kurenda/printer-monitor](https://github.com/lukasz-kurenda/printer-monitor)** — Arquitetura de monitoramento local contínuo com banco de dados SQLite e sistema de alertas.
-4. **[enzo-going/print-monitor-local](https://github.com/enzo-going/print-monitor-local)** — Análise de volume de impressão por período, OIDs de contadores e exportação CSV.
-5. **[Nexuist/Cartriage](https://github.com/Nexuist/Cartriage)** — Auditoria de impressoras em rede, leitura de `prtMarkerPowerOnCount` e relatórios HTML.
-6. **[RxNaison/Epson-Waste-Reset](https://github.com/RxNaison/Epson-Waste-Reset)** — Referência de banco de perfis de modelos EcoTank (incluindo L4260).
-7. **[agemilsonn/epson-l3250-l4260-reset](https://github.com/agemilsonn/epson-l3250-l4260-reset)** — Referência técnica dedicada às séries Epson L3250 e L4260.
-8. **[LeFZdev/reinkpy-fix](https://github.com/LeFZdev/reinkpy-fix)** — Mapeamento de compatibilidade de famílias EcoTank (`L4260` / `ET-2850`), descoberta de rede e protocolo D4.
+> **Transparência sobre Direitos Autorais:** **nenhum código-fonte ou arquivo** dos repositórios abaixo é copiado ou redistribuído neste repositório (a pasta `vendor/` é ignorada no `.gitignore`). A integração opcional com o `Ircama/epson_print_conf` ocorre exclusivamente via chamada de processo externo (`subprocess`), caso o próprio usuário opte por clonar o repositório oficial do autor separadamente.
+
+| Projeto | Licença Original | Como serviu de referência (sem redistribuição de código) |
+|---|---|---|
+| [Ircama/epson_print_conf](https://github.com/Ircama/epson_print_conf) | **EUPL-1.2** *(copyleft)* | Ferramenta externa **opcional** acionada por linha de comando para protocolo `@BDC ST2`, USB D4 e EEPROM (usuário clona à parte sob a licença original). |
+| [Zedeldi/epson-printer-snmp](https://github.com/Zedeldi/epson-printer-snmp) | **GPL-3.0** *(copyleft)* | Referência documental de OIDs SNMP corporativos da Epson (`1.3.6.1.4.1.1248...`). |
+| [LeFZdev/reinkpy-fix](https://github.com/LeFZdev/reinkpy-fix) | **AGPL-3.0** *(copyleft forte)* | Referência conceitual de compatibilidade entre famílias EcoTank (`L4260` / `ET-2850`). |
+| [RxNaison/Epson-Waste-Reset](https://github.com/RxNaison/Epson-Waste-Reset) | **Apache-2.0** *(permissiva)* | Referência conceitual de modelos EcoTank suportados. |
+| [agemilsonn/epson-l3250-l4260-reset](https://github.com/agemilsonn/epson-l3250-l4260-reset) | **Apache-2.0** *(permissiva)* | Referência conceitual dedicada às séries Epson L3250 e L4260. |
+| [lukasz-kurenda/printer-monitor](https://github.com/lukasz-kurenda/printer-monitor) | **MIT** *(permissiva)* | Inspiração de arquitetura para monitoramento contínuo em segundo plano com SQLite. |
+| [enzo-going/print-monitor-local](https://github.com/enzo-going/print-monitor-local) | **MIT** *(permissiva)* | Inspiração para análise de volume de páginas por período e exportação CSV. |
+| [Nexuist/Cartriage](https://github.com/Nexuist/Cartriage) | **Sem arquivo `LICENSE`** *(todos os direitos reservados)* | Referência apenas do conceito de auditoria de rede usando o OID padrão público da RFC 3805 (`prtMarkerPowerOnCount`). |
+
+As bibliotecas de terceiros listadas em `requirements.txt` não são redistribuídas aqui — são baixadas diretamente do PyPI pelo usuário sob suas respectivas licenças originais.
 
 ---
 
